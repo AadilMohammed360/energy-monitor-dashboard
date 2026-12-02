@@ -23,7 +23,7 @@ The existing notebook environment can still be used for local development; virtu
 From PowerShell:
 
 ```powershell
-Set-Location C:\Users\mode23\Documents\DjangoProjects\energy-monitor-dashboard
+Set-Location C:\Users\%username%\Documents\DjangoProjects\energy-monitor-dashboard
 ..\notebooks\.venv\Scripts\python.exe app.py
 ```
 
