@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Readings explorer{% endblock %}
+{% block heading %}Readings explorer{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.min.css">
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
+<script>
+  $(function () {
+    $("#readingsTable").DataTable({
+      processing: true,
+      serverSide: true,
+      deferRender: true,
+      pageLength: 25,
+      lengthMenu: [25, 50, 100],
+      order: [[0, "desc"]],
+      ajax: "{{ url_for('dashboard.readings_api', from_date=start_date, to_date=end_date) }}",
+      columns: [
+        { data: "date", render: $.fn.dataTable.render.text() },
+        { data: "Appliances", render: $.fn.dataTable.render.text() },
+        { data: "predicted_Wh", defaultContent: "—", render: function (value, type) { return value == null ? "—" : $.fn.dataTable.render.text().display(Number(value).toFixed(2)); } },
+        { data: "residual_Wh", defaultContent: "—", render: function (value, type) { return value == null ? "—" : $.fn.dataTable.render.text().display(Number(value).toFixed(2)); } },
+        { data: "lights", render: $.fn.dataTable.render.text() },
+        { data: "T_out", render: $.fn.dataTable.render.text() },
+        {
+          data: "is_anomaly",
+          orderable: false,
+          render: function (value, type) {
+            if (type !== "display") return value ? "Flagged" : "Normal";
+            return value ? '<span class="alert-badge">Review</span>' : '<span class="muted">Normal</span>';
+          },
+        },
+      ],
+      language: {
+        emptyTable: "No source readings in this date range.",
+        zeroRecords: "No readings match your search.",
+      },
+    });
+  });
+</script>
+{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <h2>Inspect the measurements</h2>
+    <p>Search, sort, and page through the selected source readings.</p>
+  </div>
+  <span class="range-count">{{ "{:,}".format(row_count) }} intervals</span>
+</section>
+<section class="panel table-panel">
+  <div class="table-note">
+    <span>Use the search field to find timestamps or values. Forecast and residual values are populated for the held-out test period.</span>
+    <span class="threshold-chip">Wh per 10-minute interval</span>
+  </div>
+  <div class="table-scroll">
+    <table id="readingsTable" class="display data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Timestamp</th><th>Observed (Wh)</th><th>Forecast (Wh)</th>
+          <th>Residual (Wh)</th><th>Lights</th><th>Outdoor temp (°C)</th><th>Review</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Unable to load view{% endblock %}
+{% block heading %}Check the selected dates{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <span class="metric-icon red">!</span>
+  <div><h2>We couldn't apply those filters</h2><p>{{ message }}</p><a class="button button-primary" href="{{ url_for('dashboard.overview') }}">Reset to full date range</a></div>
+</section>
+{% endblock %}

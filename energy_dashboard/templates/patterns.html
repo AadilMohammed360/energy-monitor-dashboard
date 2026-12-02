@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Usage patterns{% endblock %}
+{% block heading %}Usage patterns{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <h2>When does usage tend to rise?</h2>
+    <p>Compare the selected readings by time of day, weekday, and outdoor temperature.</p>
+  </div>
+  <span class="range-count">{{ "{:,}".format(row_count) }} intervals</span>
+</section>
+
+<section class="chart-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><h3>Average by hour</h3><p>Mean Wh per 10-minute interval</p></div></div>
+    {% if chart_data.hour_labels %}
+    <div class="chart-wrap"><canvas id="hourChart" aria-label="Average use by hour chart"></canvas></div>
+    {% else %}<p class="empty-state">No readings for this date range.</p>{% endif %}
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><h3>Average by weekday</h3><p>Mean Wh per 10-minute interval</p></div></div>
+    {% if chart_data.weekday_labels %}
+    <div class="chart-wrap"><canvas id="weekdayChart" aria-label="Average use by weekday chart"></canvas></div>
+    {% else %}<p class="empty-state">No readings for this date range.</p>{% endif %}
+  </article>
+  <article class="panel panel-wide">
+    <div class="panel-heading">
+      <div><h3>Outdoor temperature and appliance use</h3><p>Each point is one day's average; both measurements come from the same building.</p></div>
+    </div>
+    {% if chart_data.temperature_points %}
+    <div class="chart-wrap chart-wrap-short"><canvas id="temperatureChart" aria-label="Daily outdoor temperature versus average appliance use"></canvas></div>
+    {% else %}<p class="empty-state">No readings for this date range.</p>{% endif %}
+  </article>
+</section>
+<div class="callout">
+  These charts describe associations in this historical dataset. They do not show that temperature or time of day caused a change in energy use, and they may not generalize to other buildings.
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Forecast review{% endblock %}
+{% block heading %}Forecast & anomaly review{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <h2>Does the forecast track observed use?</h2>
+    <p>Model scoring is shown only for the notebook's chronological, held-out test period.</p>
+  </div>
+  <span class="range-count">{{ "{:,}".format(chart_data.count) }} scored intervals</span>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card">
+    <div class="metric-top"><span>Holdout MAE</span><span class="metric-icon blue">±</span></div>
+    <strong>{% if chart_data.mae_wh is not none %}{{ "%.2f"|format(chart_data.mae_wh) }}{% else %}—{% endif %} <small>Wh</small></strong>
+    <p>{% if chart_data.mae_improvement_percent is not none %}{{ "%.1f"|format(chart_data.mae_improvement_percent|abs) }}% {% if chart_data.mae_improvement_percent >= 0 %}lower{% else %}higher{% endif %} than baseline{% else %}Model average absolute error{% endif %}</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Baseline MAE</span><span class="metric-icon orange">↔</span></div>
+    <strong>{% if chart_data.baseline_mae_wh is not none %}{{ "%.2f"|format(chart_data.baseline_mae_wh) }}{% else %}—{% endif %} <small>Wh</small></strong>
+    <p>{{ chart_data.baseline_name }} · same selected test dates</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Holdout RMSE</span><span class="metric-icon teal">⌁</span></div>
+    <strong>{% if chart_data.rmse_wh is not none %}{{ "%.2f"|format(chart_data.rmse_wh) }}{% else %}—{% endif %} <small>Wh</small></strong>
+    <p>Penalizes larger forecast errors more strongly</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Unusual forecast errors</span><span class="metric-icon red">!</span></div>
+    <strong>{{ chart_data.flagged_count }}</strong>
+    <p>Threshold: {{ "%.2f"|format(chart_data.threshold_wh) }} Wh absolute error</p>
+  </article>
+</section>
+
+{% if chart_data.count %}
+<section class="chart-grid">
+  <article class="panel panel-wide">
+    <div class="panel-heading"><div><h3>Hourly average: observed vs forecast</h3><p>One-step-ahead forecasts; chart aggregates test readings by hour</p></div></div>
+    <div class="chart-wrap"><canvas id="forecastChart" aria-label="Observed and forecast appliance energy chart"></canvas></div>
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><h3>Hourly average residual</h3><p>Observed minus predicted, in Wh</p></div></div>
+    <div class="chart-wrap"><canvas id="residualChart" aria-label="Forecast residual chart"></canvas></div>
+  </article>
+</section>
+
+<section class="panel table-panel">
+  <div class="panel-heading">
+    <div><h3>Readings flagged for review</h3><p>Showing up to 50 highest absolute forecast errors in this date range</p></div>
+    <span class="threshold-chip">Alert cutoff · {{ "%.2f"|format(chart_data.threshold_wh) }} Wh</span>
+  </div>
+  {% if chart_data.alerts %}
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Timestamp</th><th>Observed</th><th>Forecast</th><th>Residual</th><th>Absolute error</th></tr></thead>
+      <tbody>
+      {% for row in chart_data.alerts %}
+        <tr>
+          <td>{{ row.timestamp }}</td><td>{{ "%.2f"|format(row.actual_wh) }} Wh</td>
+          <td>{{ "%.2f"|format(row.predicted_wh) }} Wh</td>
+          <td>{{ "%+.2f"|format(row.residual_wh) }} Wh</td>
+          <td><span class="alert-badge">{{ "%.2f"|format(row.absolute_error_wh) }} Wh</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty-state">No flagged readings in this range. Forecast evaluation is available only within the held-out test dates.</p>{% endif %}
+</section>
+<div class="callout">
+  The alert cutoff is the 99th percentile of absolute validation-period errors. These are historical model residuals, not evidence of equipment failure or a live alert stream.
+</div>
+{% else %}
+<div class="panel empty-state">
+  No forecast evaluation rows fall inside this date range. Choose dates within the held-out test period:
+  <strong>{{ metadata.test_start[:10] }} to {{ metadata.test_end[:10] }}</strong>.
+</div>
+{% endif %}
+{% endblock %}

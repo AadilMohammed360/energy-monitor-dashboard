@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Energy overview{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <h2>Consumption at a glance</h2>
+    <p>How much energy was used, when did it peak, and which readings merit a closer look?</p>
+  </div>
+  <span class="range-count">{{ "{:,}".format(row_count) }} intervals</span>
+</section>
+
+<section class="metric-grid" aria-label="Energy summary metrics">
+  <article class="metric-card">
+    <div class="metric-top"><span>Total appliance energy</span><span class="metric-icon teal">↗</span></div>
+    <strong>{{ "%.2f"|format(chart_data.total_kwh) }} <small>kWh</small></strong>
+    <p>Sum of selected 10-minute readings</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Average interval use</span><span class="metric-icon blue">∿</span></div>
+    <strong>{% if chart_data.average_wh is not none %}{{ "%.2f"|format(chart_data.average_wh) }}{% else %}—{% endif %} <small>Wh</small></strong>
+    <p>Mean per observed 10-minute interval</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Peak interval</span><span class="metric-icon orange">↑</span></div>
+    <strong>{% if chart_data.peak_wh is not none %}{{ "%.0f"|format(chart_data.peak_wh) }}{% else %}—{% endif %} <small>Wh</small></strong>
+    <p>{% if chart_data.peak_timestamp %}{{ chart_data.peak_timestamp }}{% else %}No readings in this range{% endif %}</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Flagged readings</span><span class="metric-icon red">!</span></div>
+    <strong>{{ chart_data.anomaly_count }}</strong>
+    <p>Large one-step forecast errors in test period</p>
+  </article>
+</section>
+
+<section class="chart-grid">
+  <article class="panel panel-wide">
+    <div class="panel-heading">
+      <div><h3>Daily appliance energy</h3><p>Daily total of 10-minute readings, expressed in kWh</p></div>
+      <span class="chart-legend"><i class="legend-dot teal-dot"></i> Energy</span>
+    </div>
+    {% if chart_data.daily_labels %}
+    <div class="chart-wrap"><canvas id="dailyEnergyChart" aria-label="Daily appliance energy chart"></canvas></div>
+    {% else %}<p class="empty-state">No readings for this date range.</p>{% endif %}
+  </article>
+  <article class="panel">
+    <div class="panel-heading">
+      <div><h3>Flagged by day</h3><p>Only scored on the held-out test period</p></div>
+    </div>
+    {% if chart_data.daily_labels %}
+    <div class="chart-wrap"><canvas id="anomalyCountChart" aria-label="Daily flagged readings chart"></canvas></div>
+    {% else %}<p class="empty-state">No readings for this date range.</p>{% endif %}
+  </article>
+</section>
+
+<div class="callout">
+  <strong>How to read this:</strong> appliance readings are Wh per 10-minute interval. A flagged point means the observed value differed substantially from the model's one-step-ahead forecast; it is a review prompt, not proof of an equipment fault.
+</div>
+{% endblock %}

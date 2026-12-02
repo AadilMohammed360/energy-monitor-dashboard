@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Energy Monitor{% endblock %} · Energy Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  {% block extra_head %}{% endblock %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="{{ page }}">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard.overview', from_date=start_date, to_date=end_date) }}">
+        <span class="brand-mark">E</span>
+        <span>Energy<span class="brand-muted">Monitor</span></span>
+      </a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link {{ 'active' if page == 'overview' else '' }}" href="{{ url_for('dashboard.overview', from_date=start_date, to_date=end_date) }}">
+          <span class="nav-icon">▦</span> Overview
+        </a>
+        <a class="nav-link {{ 'active' if page == 'patterns' else '' }}" href="{{ url_for('dashboard.patterns', from_date=start_date, to_date=end_date) }}">
+          <span class="nav-icon">⌁</span> Usage patterns
+        </a>
+        <a class="nav-link {{ 'active' if page == 'forecast' else '' }}" href="{{ url_for('dashboard.forecast', from_date=start_date, to_date=end_date) }}">
+          <span class="nav-icon">◉</span> Forecast review
+        </a>
+        <a class="nav-link {{ 'active' if page == 'readings' else '' }}" href="{{ url_for('dashboard.readings', from_date=start_date, to_date=end_date) }}">
+          <span class="nav-icon">☷</span> Readings explorer
+        </a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        Historical dataset<br>
+        <small>Not a live building feed</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">BUILDING ENERGY · LEARNING PROTOTYPE</p>
+          <h1>{% block heading %}Energy overview{% endblock %}</h1>
+        </div>
+        <div class="dataset-chip"><span class="status-dot"></span> UCI · Appliances Energy</div>
+      </header>
+
+      <section class="filter-panel" aria-label="Dashboard date filters">
+        <div>
+          <p class="filter-title">Explore a date range</p>
+          <p class="muted small">Filters apply to the metrics, charts, and readings.</p>
+        </div>
+        <form class="date-filter" method="get" action="{{ request.path }}">
+          <label>
+            <span>From</span>
+            <input type="date" name="from_date" value="{{ start_date }}" min="{{ source_min }}" max="{{ source_max }}">
+          </label>
+          <label>
+            <span>To</span>
+            <input type="date" name="to_date" value="{{ end_date }}" min="{{ source_min }}" max="{{ source_max }}">
+          </label>
+          <button class="button button-primary" type="submit">Apply filters</button>
+        </form>
+      </section>
+
+      {% block content %}{% endblock %}
+
+      <footer class="footer">
+        <span>Historical readings from one building · Jan–May 2016</span>
+        <a href="https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction" target="_blank" rel="noreferrer">Dataset source ↗</a>
+      </footer>
+    </main>
+  </div>
+  <script id="chart-data" type="application/json">{{ chart_data|tojson }}</script>
+  {% block extra_scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
