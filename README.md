@@ -2,6 +2,12 @@
 
 A Flask dashboard prototype for exploring the UCI Appliances Energy Prediction data. It does not retrain the model or present historical data as a live feed. The fitted model and CSV are included under `energy_dashboard/assets/` so the app can be deployed as a self-contained repository.
 
+## Live deployment
+
+[Open the Energy Use & Anomaly Monitor](https://energy-monitor-dashboard.onrender.com/).
+
+The app runs on a free tier and may take about a minute to load when waking up after inactivity.
+
 ## What the prototype includes
 
 - **Overview:** date-filtered total energy (kWh), average and peak 10-minute readings, flagged-reading count, and daily charts.
